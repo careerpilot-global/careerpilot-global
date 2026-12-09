@@ -250,6 +250,38 @@
         <div class="workspace">
           <div class="panel">
             <h3>Your details</h3>
+            <div class="group">
+  <label class="field">Where are you applying?
+    <select id="cvCountry">
+      <option value="global">International / Other</option>
+      <option value="us">United States</option>
+      <option value="uk">United Kingdom</option>
+      <option value="pk">Pakistan</option>
+    </select>
+  </label>
+  <p class="hint" id="cvCountryTip" role="status"></p>
+</div>
+
+<script>
+  const cvCountry = document.getElementById("cvCountry");
+  const cvCountryTip = document.getElementById("cvCountryTip");
+  const countryTips = {
+    global: "Keep your CV clear and tailor it to each job. Check the employer's requirements.",
+    us: "Use a concise resume focused on relevant achievements. Usually leave out your photo and personal details.",
+    uk: "Use a clear CV with relevant experience, skills and education. Usually leave out your photo.",
+    pk: "Highlight relevant skills, education and experience. Follow the employer's requested format."
+  };
+
+  cvCountry.value = localStorage.getItem("careerpilot-country") || "global";
+
+  function showCountryTip() {
+    cvCountryTip.textContent = countryTips[cvCountry.value];
+    localStorage.setItem("careerpilot-country", cvCountry.value);
+  }
+
+  cvCountry.addEventListener("change", showCountryTip);
+  showCountryTip();
+</script>
             <div class="form-grid">
               <label class="field">Full name <input id="fullName" data-cv placeholder="Alex Morgan" autocomplete="name"></label>
               <label class="field">Professional title <input id="jobTitle" data-cv placeholder="Project Coordinator"></label>
