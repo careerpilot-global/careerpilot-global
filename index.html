@@ -580,7 +580,31 @@ function addPreviewSection(parent, heading, content) {
   parent.append(title, content);
 }
 
-cvCountry.addEventListener("change", updateResume);
+function applyCountryDesign() {
+  const paper = $("resumePrint");
+  const designs = {
+    global: { color: "#087f83", font: "Arial, sans-serif", lang: "en" },
+    us: { color: "#17354c", font: "Arial, sans-serif", lang: "en" },
+    uk: { color: "#344054", font: "Georgia, serif", lang: "en" },
+    pk: { color: "#087f83", font: "Arial, sans-serif", lang: "ur" },
+    cn: { color: "#a83232", font: "Arial, sans-serif", lang: "zh" },
+    jp: { color: "#353535", font: "Arial, sans-serif", lang: "ja" },
+    de: { color: "#243b53", font: "Arial, sans-serif", lang: "de" },
+    it: { color: "#247a58", font: "Georgia, serif", lang: "it" },
+    fr: { color: "#315c9b", font: "Georgia, serif", lang: "fr" }
+  };
+
+  const design = designs[cvCountry.value] || designs.global;
+  paper.style.borderTop = "8px solid " + design.color;
+  paper.style.fontFamily = design.font;
+  paper.style.setProperty("--teal", design.color);
+  paper.lang = design.lang;
+  paper.dir = cvCountry.value === "pk" ? "rtl" : "ltr";
+  updateResume();
+}
+
+cvCountry.addEventListener("change", applyCountryDesign);
+applyCountryDesign();
 
     function updateResume() {
       $("previewName").textContent = $("fullName").value.trim() || "Your name";
