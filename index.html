@@ -560,10 +560,27 @@ fr: "For France, keep your CV focused on the role and check the employer's prefe
       });
     }
 
-    function addPreviewSection(parent, heading, content) {
-      const title = el("h3", heading);
-      parent.append(title, content);
-    }
+  const cvHeadings = {
+  global: ["Profile", "Experience", "Education", "Skills"],
+  us: ["Profile", "Experience", "Education", "Skills"],
+  uk: ["Profile", "Experience", "Education", "Skills"],
+  pk: ["تعارف", "کام کا تجربہ", "تعلیم", "مہارتیں"],
+  cn: ["个人简介", "工作经历", "教育经历", "技能"],
+  jp: ["プロフィール", "職歴", "学歴", "スキル"],
+  de: ["Profil", "Berufserfahrung", "Ausbildung", "Kenntnisse"],
+  it: ["Profilo", "Esperienza", "Istruzione", "Competenze"],
+  fr: ["Profil", "Expérience", "Formation", "Compétences"]
+};
+
+function addPreviewSection(parent, heading, content) {
+  const original = ["Profile", "Experience", "Education", "Skills"];
+  const index = original.indexOf(heading);
+  const translated = cvHeadings[cvCountry.value] || cvHeadings.global;
+  const title = el("h3", index < 0 ? heading : translated[index]);
+  parent.append(title, content);
+}
+
+cvCountry.addEventListener("change", updateResume);
 
     function updateResume() {
       $("previewName").textContent = $("fullName").value.trim() || "Your name";
