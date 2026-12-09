@@ -785,4 +785,94 @@ ${name}`
     loadResume();
   </script>
 </body>
+  <script>
+  const translateButton = document.createElement("button");
+  translateButton.type = "button";
+  translateButton.className = "btn btn-outline";
+  translateButton.textContent = "Translate CV";
+
+  document.getElementById("printResume").before(translateButton);
+
+  const cvLanguages = {
+    global: "en",
+    us: "en",
+    uk: "en",
+    pk: "ur",
+    cn: "zh",
+    jp: "ja",
+    de: "de",
+    it: "it",
+    fr: "fr"
+  };
+
+  translateButton.addEventListener("click", async () => {
+    const country = document.getElementById("cvCountry").value;
+    const targetLanguage = cvLanguages[country] || "en";
+    const status = document.getElementById("resumeStatus");
+    const preview = document.getElementById("resumePrint");
+
+    if (targetLanguage === "en") {
+      status.textContent = "This country uses the English CV. No translation needed.";
+      return;
+    }
+
+    if (!("Translator" in window)) {
+      status.textContent =
+        "Translation is unavailable in this browser. Try an up-to-date desktop Chrome.";
+      return;
+    }
+
+    translateButton.disabled = true;
+    status.textContent = "Preparing translation. This may take a moment...";
+
+    try {
+      const options = {
+        sourceLanguage: "en",
+        targetLanguage: targetLanguage
+      };
+
+      const availability = await Translator.availability(options);
+      if (availability === "unavailable") {
+        status.textContent = "This language pair is unavailable on this device.";
+        return;
+      }
+
+      const translator = await Translator.create(options);
+
+      /* اصل form سے CV دوبارہ بنائیں تاکہ پچھلا ترجمہ دہرایا نہ جائے */
+      document.getElementById("skills").dispatchEvent(
+        new Event("input", { bubbles: true })
+      );
+
+      const walker = document.createTreeWalker(
+        preview,
+        NodeFilter.SHOW_TEXT
+      );
+      const textNodes = [];
+      while (walker.nextNode()) {
+        if (walker.currentNode.textContent.trim()) {
+          textNodes.push(walker.currentNode);
+        }
+      }
+
+      for (const node of textNodes) {
+        const original = node.textContent.trim();
+        node.textContent = await translator.translate(original);
+      }
+
+      preview.contentEditable = "true";
+      preview.setAttribute(
+        "aria-label",
+        "Translated CV preview. Click text to correct the translation."
+      );
+      status.textContent =
+        "CV translated. Check the name and every sentence; click the preview to correct mistakes before saving the PDF.";
+    } catch (error) {
+      status.textContent =
+        "Translation could not finish on this device. Please try another supported browser.";
+    } finally {
+      translateButton.disabled = false;
+    }
+  });
+</script>
 </html>
