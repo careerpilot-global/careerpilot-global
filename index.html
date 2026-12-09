@@ -855,10 +855,11 @@ ${name}`
         }
       }
 
-      for (const node of textNodes) {
-        const original = node.textContent.trim();
-        node.textContent = await translator.translate(original);
-      }
+  for (const node of textNodes) {
+  if (node.parentElement.closest("h3")) continue;
+  const original = node.textContent.trim();
+  node.textContent = await translator.translate(original);
+}
 
       preview.contentEditable = "true";
       preview.setAttribute(
