@@ -604,6 +604,78 @@ function applyCountryDesign() {
 
 cvCountry.addEventListener("change", applyCountryDesign);
 applyCountryDesign();
+    const templateStyles = document.createElement("style");
+templateStyles.textContent = `
+  /* Europe-inspired structured CV */
+  #resumePrint[data-template="europe"] {
+    border-left: 10px solid #244e79;
+  }
+  #resumePrint[data-template="europe"] h3 {
+    background: #eaf1f8;
+    padding: 9px 12px;
+    border-bottom: 0;
+    letter-spacing: 0;
+  }
+  #resumePrint[data-template="europe"] .resume-item {
+    padding-left: 12px;
+    border-left: 2px solid #b5c8d9;
+  }
+
+  /* Japanese form-inspired layout */
+  #resumePrint[data-template="japan"] {
+    border-top: 3px solid #333 !important;
+    border-radius: 0;
+  }
+  #resumePrint[data-template="japan"] h2 {
+    text-align: center;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #333;
+  }
+  #resumePrint[data-template="japan"] h3,
+  #resumePrint[data-template="japan"] .resume-item {
+    padding: 10px;
+    border: 1px solid #777;
+    margin-bottom: 0;
+  }
+
+  /* Chinese concise CV */
+  #resumePrint[data-template="china"] {
+    border-top: 4px solid #a83232 !important;
+    border-radius: 0;
+    line-height: 1.45;
+  }
+  #resumePrint[data-template="china"] h3 {
+    margin-top: 15px;
+    border-bottom: 1px solid #a83232;
+  }
+  #resumePrint[data-template="china"] .resume-item {
+    margin-bottom: 9px;
+  }
+
+  @media print {
+    #resumePrint[data-template] {
+      box-shadow: none;
+      min-height: 0;
+    }
+  }
+`;
+document.head.append(templateStyles);
+
+function chooseCountryTemplate() {
+  const country = cvCountry.value;
+  const template = ["de", "it", "fr"].includes(country)
+    ? "europe"
+    : country === "jp"
+      ? "japan"
+      : country === "cn"
+        ? "china"
+        : "classic";
+
+  $("resumePrint").dataset.template = template;
+}
+
+cvCountry.addEventListener("change", chooseCountryTemplate);
+chooseCountryTemplate();
 
     function updateResume() {
       $("previewName").textContent = $("fullName").value.trim() || "Your name";
