@@ -1867,5 +1867,80 @@ observer.observe(jobs,{childList:true,subtree:true});
 setup();
 })();
 </script>
+  <style>
+.cp-orbit-section{--spot-x:50%;--spot-y:50%;position:relative;overflow:hidden;padding:88px 0;background:#091b31;color:#e7f4ff;isolation:isolate}
+.cp-orbit-section::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(circle at var(--spot-x) var(--spot-y),#126a9980,transparent 36%),radial-gradient(circle at 80% 70%,#2448a977,transparent 40%),linear-gradient(155deg,#091b31,#102c46)}
+.cp-orbit-section::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.4;background-image:linear-gradient(#88c6e51c 1px,transparent 1px),linear-gradient(90deg,#88c6e51c 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(circle,#000,transparent 75%)}
+.cp-orbit-heading{max-width:730px;margin:0 auto 35px;text-align:center}
+.cp-orbit-heading small{color:#7fe4cf;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+.cp-orbit-heading h2{color:#fff;font-size:clamp(2.1rem,4vw,3.6rem);letter-spacing:-.06em;margin:14px 0}
+.cp-orbit-heading p{color:#bbd2e4;font-size:1.05rem}
+.cp-orbit-stage{position:relative;max-width:1000px;min-height:580px;margin:auto;perspective:1200px}
+.cp-orbit-ring{position:absolute;left:50%;top:50%;width:min(74%,720px);height:430px;border:1px solid #79d9ea55;border-radius:50%;transform:translate(-50%,-50%) rotate(-17deg);box-shadow:0 0 0 33px #7adfe808,0 0 0 88px #7adfe805;animation:cp-orbit-breathe 8s ease-in-out infinite}
+.cp-orbit-ring::after{content:"";position:absolute;left:18%;top:2%;width:10px;height:10px;border-radius:50%;background:#82f3d8;box-shadow:0 0 22px #82f3d8}
+@keyframes cp-orbit-breathe{50%{box-shadow:0 0 0 46px #7adfe80a,0 0 0 105px #7adfe805;transform:translate(-50%,-50%) rotate(-10deg)}}
+.cp-orbit-center{position:absolute;left:50%;top:50%;width:190px;height:190px;display:grid;place-items:center;text-align:center;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #9ee9f0aa;background:radial-gradient(circle at 32% 20%,#3b91bd,#1c4d7a 55%,#0e2a4d);box-shadow:0 0 55px #36bde454,inset 0 0 35px #a3f6ff38;color:#fff;font-weight:850;font-size:1.15rem;line-height:1.22;letter-spacing:-.03em}
+.cp-orbit-center::after{content:"";position:absolute;inset:-14px;border:1px dashed #87dddc88;border-radius:50%;animation:cp-orbit-spin 35s linear infinite}
+@keyframes cp-orbit-spin{to{transform:rotate(360deg)}}
+.cp-orbit-card{--depth:0px;position:absolute;width:230px;min-height:130px;padding:17px 19px;border:1px solid #9cdcec65;border-radius:19px;background:linear-gradient(145deg,#ffffff1e,#ffffff0b);backdrop-filter:blur(18px);box-shadow:0 20px 48px #0005;color:#fff;text-decoration:none;transform:translate3d(0,var(--depth),0);transition:transform .35s,background .35s,border-color .35s}
+.cp-orbit-card:hover,.cp-orbit-card:focus-visible{transform:translate3d(0,calc(var(--depth) - 10px),30px);background:#ffffff29;border-color:#8df2d9;color:#fff}
+.cp-orbit-card b{display:block;color:#8ef0d8;font-size:.76rem;letter-spacing:.14em;margin-bottom:10px}
+.cp-orbit-card strong{display:block;font-size:1.17rem;line-height:1.2}
+.cp-orbit-card span{display:block;color:#c2d9e9;font-size:.82rem;margin-top:8px}
+.cp-orbit-card:nth-of-type(1){top:3%;left:4%}
+.cp-orbit-card:nth-of-type(2){top:8%;right:2%}
+.cp-orbit-card:nth-of-type(3){bottom:9%;right:4%}
+.cp-orbit-card:nth-of-type(4){bottom:4%;left:2%}
+.cp-orbit-card::before{content:"";position:absolute;left:-4px;top:24px;width:7px;height:34px;border-radius:10px;background:#7fe4cf;box-shadow:0 0 16px #7fe4cf}
+.cp-orbit-section.is-visible .cp-orbit-card{animation:cp-card-rise .6s both}
+.cp-orbit-section.is-visible .cp-orbit-card:nth-of-type(2){animation-delay:.12s}
+.cp-orbit-section.is-visible .cp-orbit-card:nth-of-type(3){animation-delay:.24s}
+.cp-orbit-section.is-visible .cp-orbit-card:nth-of-type(4){animation-delay:.36s}
+@keyframes cp-card-rise{from{opacity:0;transform:translateY(22px)}}
+@media(max-width:760px){
+  .cp-orbit-section{padding:60px 0}
+  .cp-orbit-stage{min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:150px}
+  .cp-orbit-ring{width:260px;height:155px;top:75px}
+  .cp-orbit-center{width:110px;height:110px;top:75px;font-size:.8rem}
+  .cp-orbit-card,.cp-orbit-card:nth-of-type(n){position:relative;top:auto;right:auto;bottom:auto;left:auto;width:auto;min-height:130px}
+}
+@media(max-width:480px){
+  .cp-orbit-stage{grid-template-columns:1fr}
+  .cp-orbit-card{min-height:105px}
+}
+@media(prefers-reduced-motion:reduce){
+  .cp-orbit-ring,.cp-orbit-center::after,.cp-orbit-section.is-visible .cp-orbit-card{animation:none}
+  .cp-orbit-card{transition:none}
+}
+</style>
+<script>
+(()=>{'use strict';
+if(document.querySelector('#career-orbit'))return;
+const hero=document.querySelector('#home');
+if(!hero)return;
+
+const section=document.createElement('section');
+section.id='career-orbit';
+section.className='cp-orbit-section';
+section.innerHTML='<div class="container"><div class="cp-orbit-heading"><small>Your path, in motion</small><h2>Every move builds the next one.</h2><p>Explore your career journey. Choose a step to open the tool that helps you take it.</p></div><div class="cp-orbit-stage"><div class="cp-orbit-ring" aria-hidden="true"></div><div class="cp-orbit-center" aria-hidden="true">YOUR NEXT<br>OPPORTUNITY</div><a class="cp-orbit-card" href="#resume"><b>01 / BUILD</b><strong>Shape your resume</strong><span>Show what you can do →</span></a><a class="cp-orbit-card" href="#jobs"><b>02 / DISCOVER</b><strong>Explore jobs</strong><span>Find a direction that fits →</span></a><a class="cp-orbit-card" href="#interview"><b>03 / PREPARE</b><strong>Practice interviews</strong><span>Tell your story with confidence →</span></a><a class="cp-orbit-card" href="#tracker"><b>04 / PROGRESS</b><strong>Track applications</strong><span>Keep your next step in sight →</span></a></div></div>';
+hero.after(section);
+
+const observer=new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting){
+    section.classList.add('is-visible');
+    observer.disconnect();
+  }
+},{threshold:.15});
+observer.observe(section);
+
+if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
+  section.addEventListener('pointermove',event=>{
+    const r=section.getBoundingClientRect();
+    section.style.setProperty('--spot-x',Math.round((event.clientX-r.left)/r.width*100)+'%');
+    section.style.setProperty('--spot-y',Math.round((event.clientY-r.top)/r.height*100)+'%');
+  });
+}
+})();
+</script>
 </html>
 
