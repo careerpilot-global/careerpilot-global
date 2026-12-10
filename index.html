@@ -1174,6 +1174,42 @@ ${name}`
     $("year").textContent = new Date().getFullYear();
     loadResume();
   </script>
+  <script>
+  (() => {
+    const ids = ["resume", "cover-letter", "interview"];
+    const sections = ids.map(id => document.getElementById(id));
+    const tools = document.getElementById("tools");
+    tools.after(document.getElementById("jobs"));
+
+    const style = document.createElement("style");
+    style.textContent = '@media screen { body.tools-ready .tool-section:not(.is-open) { display: none; } #tools .card { cursor: pointer; } }';
+    document.head.append(style);
+    sections.forEach(section => section.classList.add("tool-section"));
+    document.body.classList.add("tools-ready");
+
+    function openTool(id) {
+      sections.forEach(section => section.classList.toggle("is-open", section.id === id));
+    }
+
+    openTool(location.hash.slice(1));
+    window.addEventListener("hashchange", () => {
+      const id = location.hash.slice(1);
+      openTool(id);
+      if (ids.includes(id)) requestAnimationFrame(() => document.getElementById(id).scrollIntoView());
+    });
+
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener("click", () => openTool(link.getAttribute("href").slice(1)));
+    });
+
+    document.querySelectorAll("#tools .card").forEach(card => {
+      const link = card.querySelector('a[href^="#"]');
+      if (link) card.addEventListener("click", event => {
+        if (!event.target.closest("a")) link.click();
+      });
+    });
+  })();
+</script>
 </body>
   <script>
   const translateButton = document.createElement("button");
