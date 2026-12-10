@@ -1500,5 +1500,172 @@ tracker.querySelector('#cp-export').onclick=()=>{
 render();
 })();
 </script>
+  <style>
+#jobs{overflow:hidden;isolation:isolate;background:radial-gradient(circle at 80% 5%,#dceeff 0,transparent 34%),linear-gradient(150deg,#f8fbff,#fff 58%)}
+#jobs .container{position:relative}
+.cp-job-visual{--px:0px;--py:0px;position:relative;min-height:290px;max-width:920px;margin:0 auto 38px;perspective:1000px}
+.cp-job-glow{position:absolute;inset:12% 15%;border-radius:50%;background:radial-gradient(circle,#80d9e888,#a9b8ff55 52%,transparent 70%);filter:blur(24px)}
+.cp-job-orbit{position:absolute;inset:7% 18%;border:1px solid #71a7d799;border-radius:50%;transform:rotate(-16deg);animation:cp-spin 26s linear infinite}
+.cp-job-orbit.two{inset:18% 9%;transform:rotate(24deg);animation-duration:34s;animation-direction:reverse}
+.cp-job-core{position:absolute;left:50%;top:50%;width:150px;height:150px;display:grid;place-items:center;text-align:center;border-radius:32px;color:white;font-weight:850;background:linear-gradient(145deg,#225dc5,#0b315e);box-shadow:0 28px 55px #1d4ed855;transform:translate(calc(-50% + var(--px)),calc(-50% + var(--py))) rotateY(-12deg) rotateX(9deg);transition:transform .25s}
+.cp-job-float{position:absolute;padding:12px 16px;border:1px solid #dce9f4;border-radius:14px;background:#fff;color:#173b75;box-shadow:0 17px 38px #173b752b;font-weight:750;animation:cp-bob 6s ease-in-out infinite}
+.cp-job-float.a{left:8%;top:12%}
+.cp-job-float.b{right:4%;top:17%;animation-delay:-2s}
+.cp-job-float.c{left:13%;bottom:10%;animation-delay:-3s}
+.cp-job-float.d{right:9%;bottom:6%;animation-delay:-1s}
+@keyframes cp-spin{to{transform:rotate(344deg)}}
+@keyframes cp-bob{50%{transform:translateY(-12px)}}
+.cp-job-search{border:1px solid #d7e5f0;border-radius:22px;padding:24px;margin:25px 0 35px;background:#fff;box-shadow:0 18px 48px #173b7514}
+.cp-job-search h3{margin-bottom:4px}
+.cp-job-search p{margin:0 0 18px;color:#617287}
+.cp-job-fields{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end}
+.cp-job-fields label{font-weight:700;font-size:.85rem;color:#17354c}
+.cp-job-fields input,.cp-job-fields select{display:block;width:100%;min-height:45px;margin-top:6px;padding:9px 12px;border:1px solid #bdcfdb;border-radius:10px;background:white}
+.cp-job-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.cp-job-card{padding:20px;border:1px solid #dce5eb;border-radius:16px;background:linear-gradient(145deg,#fff,#f7fbff);box-shadow:0 10px 28px #10243a0e;transition:transform .25s,box-shadow .25s}
+.cp-job-card:hover{transform:translateY(-5px);box-shadow:0 20px 42px #10243a20}
+.cp-job-card h4{margin:0 0 5px;color:#10243a;font-size:1.15rem}
+.cp-job-card p{margin:5px 0;color:#617287}
+.cp-job-card a{font-weight:750}
+.cp-job-tag{display:inline-block;margin:10px 6px 10px 0;padding:4px 9px;border-radius:20px;background:#e2f5f1;color:#075f61;font-size:.78rem}
+.cp-job-status{min-height:25px;color:#173b75;font-weight:700}
+.cp-job-source{font-size:.84rem;color:#617287}
+@media(max-width:700px){
+  .cp-job-fields,.cp-job-results{grid-template-columns:1fr}
+  .cp-job-visual{min-height:245px}
+  .cp-job-core{width:110px;height:110px}
+  .cp-job-float{font-size:.7rem;padding:8px}
+  .cp-job-float.a{left:0}
+  .cp-job-float.b{right:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .cp-job-orbit,.cp-job-float{animation:none}
+  .cp-job-card,.cp-job-core{transition:none}
+  .cp-job-card:hover{transform:none}
+}
+</style>
+<script>
+(()=>{'use strict';
+const section=document.querySelector('#jobs');
+if(!section||document.querySelector('#cp-arbeitnow'))return;
+
+const visual=document.createElement('div');
+visual.className='cp-job-visual';
+visual.setAttribute('aria-hidden','true');
+visual.innerHTML='<div class="cp-job-glow"></div><div class="cp-job-orbit"></div><div class="cp-job-orbit two"></div><div class="cp-job-core">Find your<br>next role ↗</div><div class="cp-job-float a">✦ Explore roles</div><div class="cp-job-float b">◎ Remote options</div><div class="cp-job-float c">↗ New opportunities</div><div class="cp-job-float d">✓ Your next move</div>';
+section.querySelector('.section-head').after(visual);
+
+if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
+  visual.addEventListener('pointermove',e=>{
+    const r=visual.getBoundingClientRect();
+    visual.style.setProperty('--px',Math.round(((e.clientX-r.left)/r.width-.5)*26)+'px');
+    visual.style.setProperty('--py',Math.round(((e.clientY-r.top)/r.height-.5)*26)+'px');
+  });
+  visual.addEventListener('pointerleave',()=>{
+    visual.style.setProperty('--px','0px');
+    visual.style.setProperty('--py','0px');
+  });
+}
+
+const panel=document.createElement('div');
+panel.id='cp-arbeitnow';
+panel.className='cp-job-search';
+panel.innerHTML='<h3>Explore more jobs across Europe</h3><p>Recent listings from Arbeitnow. Search and filters apply to the pages loaded below.</p><form id="cp-job-form" class="cp-job-fields"><label>Keyword<input id="cp-job-keyword" placeholder="Designer, engineer, marketing"></label><label>Location<input id="cp-job-location" placeholder="Berlin, remote..."></label><button class="btn btn-primary" type="submit">Search loaded jobs</button></form><label class="field" style="margin-top:12px">Work style <select id="cp-job-mode"><option value="all">All jobs</option><option value="remote">Remote only</option></select></label><p id="cp-job-status" class="cp-job-status" role="status" aria-live="polite">Loading recent jobs...</p><div id="cp-job-results" class="cp-job-results"></div><button class="btn btn-outline" type="button" id="cp-job-more" hidden>Load more recent jobs</button><p class="cp-job-source">Listings provided by <a href="https://www.arbeitnow.com/" target="_blank" rel="noopener noreferrer">Arbeitnow</a>. Open the original listing to confirm details and apply.</p>';
+visual.after(panel);
+
+const results=panel.querySelector('#cp-job-results');
+const status=panel.querySelector('#cp-job-status');
+const more=panel.querySelector('#cp-job-more');
+let jobs=[],nextPage=1,loading=false;
+const safe=(tag,value)=>{
+  const el=document.createElement(tag);
+  el.textContent=String(value||'');
+  return el;
+};
+
+function render(){
+  const keyword=panel.querySelector('#cp-job-keyword').value.trim().toLocaleLowerCase();
+  const location=panel.querySelector('#cp-job-location').value.trim().toLocaleLowerCase();
+  const remote=panel.querySelector('#cp-job-mode').value==='remote';
+  const matches=jobs.filter(j=>
+    (!keyword||[j.title,j.company_name,...(Array.isArray(j.tags)?j.tags:[])].join(' ').toLocaleLowerCase().includes(keyword))&&
+    (!location||String(j.location||'').toLocaleLowerCase().includes(location))&&
+    (!remote||j.remote===true)
+  );
+
+  results.replaceChildren();
+  for(const job of matches.slice(0,48)){
+    const card=safe('article');
+    card.className='cp-job-card';
+    card.append(
+      safe('h4',job.title),
+      safe('p',job.company_name+' · '+(job.location||'Location not listed'))
+    );
+    if(job.remote===true){
+      const badge=safe('span','Remote');
+      badge.className='cp-job-tag';
+      card.append(badge);
+    }
+    if(job.created_at){
+      const date=new Date(Number(job.created_at)*1000);
+      if(!isNaN(date))card.append(safe('p','Posted '+date.toLocaleDateString()));
+    }
+    try{
+      const url=new URL(job.url);
+      if(['https:','http:'].includes(url.protocol)){
+        const link=safe('a','View listing ↗');
+        link.href=url.href;
+        link.target='_blank';
+        link.rel='noopener noreferrer';
+        card.append(link);
+      }
+    }catch{}
+    results.append(card);
+  }
+  status.textContent=matches.length
+    ?`Showing ${Math.min(matches.length,48)} of ${matches.length} matching jobs from ${jobs.length} loaded listings.`
+    :`No match in ${jobs.length} loaded listings. Try another term or load more.`;
+}
+
+async function load(){
+  if(loading||!nextPage)return;
+  loading=true;
+  more.disabled=true;
+  status.textContent='Loading Arbeitnow jobs...';
+  try{
+    const response=await fetch(
+      'https://www.arbeitnow.com/api/job-board-api?page='+nextPage,
+      {headers:{Accept:'application/json'}}
+    );
+    if(!response.ok)throw Error('HTTP '+response.status);
+    const data=await response.json();
+    if(!Array.isArray(data.data))throw Error('Invalid response');
+    const seen=new Set(jobs.map(j=>j.slug||j.url));
+    for(const item of data.data){
+      if(item&&item.title&&item.url&&!seen.has(item.slug||item.url)){
+        jobs.push(item);
+        seen.add(item.slug||item.url);
+      }
+    }
+    nextPage=data.links&&data.links.next?nextPage+1:0;
+    more.hidden=!nextPage;
+    render();
+  }catch(error){
+    status.textContent='Arbeitnow jobs could not load right now. Please try again later.';
+    more.hidden=!nextPage;
+  }finally{
+    loading=false;
+    more.disabled=false;
+  }
+}
+panel.querySelector('#cp-job-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  render();
+});
+panel.querySelector('#cp-job-mode').addEventListener('change',render);
+more.addEventListener('click',load);
+load();
+})();
+</script>
 </html>
 
