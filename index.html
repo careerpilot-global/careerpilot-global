@@ -1748,5 +1748,124 @@ if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matche
 }
 })();
 </script>
+  <style>
+#cp-arbeitnow .cp-remote-feature{margin:0 0 30px;padding:22px;border-radius:18px;box-shadow:none}
+#cp-arbeitnow .cp-remote-feature .himalayas-widget{min-height:0}
+#cp-arbeitnow .cp-remote-feature::before{opacity:.5}
+#cp-arbeitnow .cp-remote-head h3{font-size:clamp(1.55rem,2.5vw,2.2rem)}
+#cp-arbeitnow .cp-europe-head{padding-top:26px;border-top:1px solid #dce5eb}
+#cp-arbeitnow .cp-show-more{display:block;margin:14px auto 22px;min-width:150px}
+#cp-arbeitnow .cp-show-more[hidden]{display:none!important}
+#cp-arbeitnow .himalayas-widget-job[hidden],
+#cp-arbeitnow .cp-job-card[hidden]{display:none!important}
+#cp-arbeitnow .cp-remote-feature .himalayas-widget-jobs{
+  max-height:none!important;overflow:visible!important
+}
+@media(max-width:620px){
+  #cp-arbeitnow .cp-remote-feature{padding:14px}
+}
+</style>
+<script>
+(()=>{'use strict';
+const panel=document.querySelector('#cp-arbeitnow');
+const jobs=document.querySelector('#jobs .container');
+if(!panel||!jobs||panel.dataset.compactReady)return;
+panel.dataset.compactReady='true';
+
+const remote={limit:3,button:null,list:null};
+const europe={limit:3,button:null,list:null};
+const heading=panel.querySelector('h3');
+if(heading)heading.classList.add('cp-europe-head');
+
+function buttonFor(state,label){
+  if(state.button)return state.button;
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='btn btn-outline cp-show-more';
+  button.addEventListener('click',()=>{
+    const total=state.list?.children.length||0;
+    state.limit=state.limit>=total?3:state.limit+3;
+    update(state,label);
+  });
+  state.button=button;
+  return button;
+}
+
+function update(state,label){
+  if(!state.list)return;
+  const cards=[...state.list.children].filter(el=>
+    el.matches('article.himalayas-widget-job, article.cp-job-card')
+  );
+  cards.forEach((card,index)=>{card.hidden=index>=state.limit});
+  const button=buttonFor(state,label);
+  button.hidden=cards.length<=3;
+  button.textContent=state.limit>=cards.length
+    ?'Show less'
+    :`Show more ${label} (${Math.min(cards.length-state.limit,3)} next)`;
+}
+
+function setup(){
+  const widget=jobs.querySelector('.himalayas-widget');
+  if(widget&&widget.parentElement!==panel.querySelector('.cp-remote-feature')){
+    let feature=jobs.querySelector('.cp-remote-feature');
+    if(!feature){
+      feature=document.createElement('div');
+      feature.className='cp-remote-feature';
+      feature.id='remote-jobs';
+      const intro=document.createElement('div');
+      intro.className='cp-remote-head';
+      intro.innerHTML='<span class="eyebrow">Live remote jobs</span><h3>Remote opportunities</h3><p>Search the Himalayas listings here, alongside the Europe job search below.</p>';
+      feature.append(intro);
+    }
+    const credit=widget.nextElementSibling;
+    feature.append(widget);
+    if(credit&&credit.tagName==='P'&&credit.textContent.includes('Himalayas')){
+      feature.append(credit);
+    }
+    panel.prepend(feature);
+    const oldHeading=[...jobs.children].find(el=>
+      el.tagName==='H3'&&
+      el.textContent.trim().toLowerCase()==='live remote jobs'
+    );
+    if(oldHeading)oldHeading.remove();
+  }
+
+  const remoteList=panel.querySelector('.himalayas-widget-jobs');
+  if(remoteList){
+    if(remote.list!==remoteList){
+      remote.list=remoteList;
+      remote.limit=3;
+      remoteList.after(buttonFor(remote,'remote jobs'));
+    }
+    update(remote,'remote jobs');
+  }
+
+  const europeList=panel.querySelector('#cp-job-results');
+  if(europeList){
+    if(europe.list!==europeList){
+      europe.list=europeList;
+      europeList.after(buttonFor(europe,'Europe jobs'));
+    }
+    update(europe,'Europe jobs');
+  }
+}
+
+let scheduled=false;
+const observer=new MutationObserver(records=>{
+  if(records.some(r=>r.target.id==='cp-job-results'))europe.limit=3;
+  if(records.some(r=>r.target.classList?.contains('himalayas-widget-jobs'))){
+    remote.limit=3;
+  }
+  if(scheduled)return;
+  scheduled=true;
+  requestAnimationFrame(()=>{
+    scheduled=false;
+    setup();
+  });
+});
+observer.observe(jobs,{childList:true,subtree:true});
+setup();
+})();
+</script>
 </html>
 
