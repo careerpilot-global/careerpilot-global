@@ -1942,5 +1942,172 @@ if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matche
 }
 })();
 </script>
+  <style>
+#resume{background:radial-gradient(circle at 90% 12%,#d9efff 0,transparent 29%),linear-gradient(155deg,#f5f9ff,#f8fbfc 55%,#eef8f6)}
+#resume .section-head h2{font-size:clamp(2.2rem,4vw,3.5rem);letter-spacing:-.06em}
+.cp-resume-studio{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;padding:22px 26px;margin:0 0 25px;border:1px solid #b9d9ed;border-radius:22px;background:linear-gradient(125deg,#102d50,#194f70);box-shadow:0 22px 55px #16395a2a;color:white}
+.cp-resume-studio h3{color:white;font-size:1.35rem;margin:0 0 6px}
+.cp-resume-studio p{color:#d6e9f5;margin:0 0 16px}
+.cp-resume-studio label{display:inline-flex;align-items:center;gap:10px;font-weight:750}
+.cp-resume-studio select{min-height:42px;padding:8px 12px;border:1px solid #a4d7e5;border-radius:10px;background:#fff;color:#10243a}
+.cp-resume-ring{--progress:0%;width:130px;height:130px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#6de6d1 var(--progress),#ffffff2b 0);box-shadow:0 0 35px #77e4dd40;position:relative}
+.cp-resume-ring::before{content:"";position:absolute;inset:12px;border-radius:50%;background:#133855}
+.cp-resume-ring span{position:relative;text-align:center;font-size:1.7rem;font-weight:850;line-height:1}
+.cp-resume-ring small{display:block;font-size:.67rem;font-weight:700;margin-top:6px;color:#c5e9e4;letter-spacing:.06em;text-transform:uppercase}
+.cp-resume-review{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin:0 0 25px}
+.cp-resume-review .panel{border-color:#cbdfea;box-shadow:0 12px 32px #16395a10}
+.cp-resume-review h3{margin:0 0 8px}
+.cp-resume-review p{color:#617287;margin:0 0 12px;font-size:.9rem}
+.cp-resume-review textarea{width:100%;min-height:108px;padding:11px;border:1px solid #bfcfdc;border-radius:10px}
+.cp-resume-review ul{margin:8px 0;padding-left:20px}
+.cp-resume-review li{margin:5px 0}
+.cp-resume-review .status{margin-top:10px}
+#resume .preview-wrap{perspective:1300px}
+#resumePrint{transition:transform .4s,box-shadow .4s;transform:rotateY(var(--tilt-x,0deg)) rotateX(var(--tilt-y,0deg));box-shadow:14px 19px 0 #d7e5ec,0 38px 75px #173b7525}
+#resumePrint[data-look="modern"]{border-top:9px solid #2563eb!important;border-left:5px solid #67d8c7;border-radius:13px}
+#resumePrint[data-look="modern"] h2{font-family:Arial,sans-serif;color:#163c7b}
+#resumePrint[data-look="modern"] h3{color:#194c89;border-bottom-color:#67d8c7}
+#resumePrint[data-look="editorial"]{border-top:3px solid #24354d!important;border-radius:0;font-family:Georgia,serif!important}
+#resumePrint[data-look="editorial"] h2{font-family:Georgia,serif;font-weight:500;letter-spacing:-.05em}
+#resumePrint[data-look="editorial"] h3{border-bottom:1px solid #24354d;color:#24354d}
+#resumePrint[data-look="minimal"]{border-top:0!important;border-left:0;border-radius:0;font-family:Arial,sans-serif!important}
+#resumePrint[data-look="minimal"] h2{font-weight:800}
+#resumePrint[data-look="minimal"] h3{border-bottom:1px solid #6e7b87;color:#27374a}
+@media(max-width:750px){
+  .cp-resume-studio,.cp-resume-review{grid-template-columns:1fr}
+  .cp-resume-ring{width:100px;height:100px}
+  .cp-resume-studio{justify-items:start}
+}
+@media(prefers-reduced-motion:reduce){
+  #resumePrint{transition:none;transform:none!important}
+}
+@media print{
+  .cp-resume-studio,.cp-resume-review{display:none!important}
+  #resumePrint{transform:none!important;box-shadow:none!important}
+}
+</style>
+<script>
+(()=>{'use strict';
+const section=document.querySelector('#resume');
+const paper=document.querySelector('#resumePrint');
+if(!section||!paper||document.querySelector('#cp-resume-studio'))return;
+
+const studio=document.createElement('div');
+studio.id='cp-resume-studio';
+studio.className='cp-resume-studio';
+studio.innerHTML='<div><h3>Resume design studio</h3><p>Choose a print-ready style. Your details stay in this browser.</p><label>Preview style <select id="cp-resume-look"><option value="modern">Modern</option><option value="editorial">Editorial</option><option value="minimal">Minimal</option></select></label></div><div class="cp-resume-ring" id="cp-resume-ring" role="img" aria-label="Resume completeness 0 percent"><span id="cp-resume-percent">0%<small>complete</small></span></div>';
+section.querySelector('.section-head').after(studio);
+
+const review=document.createElement('div');
+review.className='cp-resume-review';
+review.innerHTML='<div class="panel"><h3>Make the next edit count</h3><p>Suggestions update as you complete your resume.</p><ul id="cp-resume-tips"></ul></div><div class="panel"><h3>Check a job description</h3><p>Paste a role description to see overlapping words. This is a writing aid, not an ATS score or hiring prediction. The text stays on this page.</p><label class="field">Job description<textarea id="cp-job-description" maxlength="4000" placeholder="Paste a job description here..."></textarea></label><button type="button" class="btn btn-outline btn-small" id="cp-check-keywords">Check keywords</button><p class="status" id="cp-keyword-result" role="status" aria-live="polite"></p></div>';
+studio.after(review);
+
+const look=studio.querySelector('#cp-resume-look');
+try{
+  look.value=localStorage.getItem('careerpilot-resume-look')||'modern';
+}catch{}
+if(!['modern','editorial','minimal'].includes(look.value)){
+  look.value='modern';
+}
+function applyLook(){
+  paper.dataset.look=look.value;
+  try{localStorage.setItem('careerpilot-resume-look',look.value)}catch{}
+}
+look.addEventListener('change',applyLook);
+applyLook();
+
+function refresh(){
+  const val=id=>document.getElementById(id)?.value.trim()||'';
+  const filled=selector=>[...document.querySelectorAll(selector+' .entry')].some(
+    entry=>[...entry.querySelectorAll('input,textarea')].some(input=>input.value.trim())
+  );
+  const exp=filled('#experienceFields');
+  const edu=filled('#educationFields');
+  const checks=[
+    !!val('fullName'),!!val('jobTitle'),!!val('email'),
+    !!val('summary'),exp,edu,!!val('skills')
+  ];
+  const count=checks.filter(Boolean).length;
+  const percent=Math.round(count/checks.length*100);
+  const ring=studio.querySelector('#cp-resume-ring');
+  ring.style.setProperty('--progress',percent+'%');
+  ring.setAttribute('aria-label','Resume completeness '+percent+' percent');
+  studio.querySelector('#cp-resume-percent').innerHTML=
+    percent+'%<small>complete</small>';
+
+  const tips=[];
+  if(!val('summary'))tips.push('Write a short profile tailored to the role.');
+  if(!exp)tips.push('Add work, volunteering or project experience.');
+  if(!edu)tips.push('Add education or relevant training.');
+  if(!val('skills'))tips.push('List skills you can support with examples.');
+  if(val('summary')&&val('summary').length<60){
+    tips.push('Add a concrete example to your profile.');
+  }
+  if(!tips.length){
+    tips.push('Review dates, spelling and the job requirements before exporting.');
+  }
+  const list=review.querySelector('#cp-resume-tips');
+  list.replaceChildren();
+  for(const tip of tips){
+    const li=document.createElement('li');
+    li.textContent=tip;
+    list.append(li);
+  }
+}
+section.addEventListener('input',refresh);
+section.addEventListener('change',refresh);
+
+const fields=document.querySelector('#experienceFields');
+const education=document.querySelector('#educationFields');
+const observer=new MutationObserver(refresh);
+if(fields)observer.observe(fields,{childList:true});
+if(education)observer.observe(education,{childList:true});
+refresh();
+
+review.querySelector('#cp-check-keywords').addEventListener('click',()=>{
+  const description=review.querySelector('#cp-job-description').value.toLocaleLowerCase();
+  const output=review.querySelector('#cp-keyword-result');
+  if(description.trim().length<40){
+    output.textContent='Paste at least a few sentences from the job description.';
+    return;
+  }
+  const stop=new Set([
+    'about','after','apply','available','candidate','company','experience',
+    'including','opportunity','position','required','responsibilities',
+    'skills','their','there','these','those','through','using','where',
+    'which','while','with','would','years','your'
+  ]);
+  const words=[...new Set(
+    (description.match(/[\p{L}]{4,}/gu)||[]).filter(w=>!stop.has(w))
+  )].slice(0,40);
+  const own=['fullName','jobTitle','summary','skills']
+    .map(id=>document.getElementById(id)?.value||'')
+    .join(' ').toLocaleLowerCase();
+  const matched=words.filter(word=>own.includes(word));
+  const missing=words.filter(word=>!own.includes(word));
+  output.textContent=
+    `Shared words: ${matched.slice(0,8).join(', ')||'none yet'}. `+
+    `Consider relevant missing words: ${missing.slice(0,8).join(', ')||'none'}. `+
+    'Only add skills and claims that are true.';
+});
+
+if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
+  paper.addEventListener('pointermove',e=>{
+    const r=paper.getBoundingClientRect();
+    paper.style.setProperty(
+      '--tilt-x',(((e.clientX-r.left)/r.width-.5)*5).toFixed(2)+'deg'
+    );
+    paper.style.setProperty(
+      '--tilt-y',(((e.clientY-r.top)/r.height-.5)*-5).toFixed(2)+'deg'
+    );
+  });
+  paper.addEventListener('pointerleave',()=>{
+    paper.style.setProperty('--tilt-x','0deg');
+    paper.style.setProperty('--tilt-y','0deg');
+  });
+}
+})();
+</script>
 </html>
 
