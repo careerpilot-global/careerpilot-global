@@ -202,6 +202,66 @@
       .panel { padding: 17px; }
       .resume-paper, .letter-paper { padding: 24px; }
     }
+      .hero-visual {
+  position: relative;
+  min-height: 480px;
+  display: grid;
+  place-items: center;
+  perspective: 1100px;
+}
+
+.hero-visual img {
+  display: block;
+  width: min(100%, 590px);
+  height: auto;
+  filter: drop-shadow(0 32px 35px rgba(36, 40, 107, 0.19));
+  transform: rotateY(-8deg) rotateX(3deg);
+  animation: floatArt 7s ease-in-out infinite;
+}
+
+.visual-chip {
+  position: absolute;
+  z-index: 2;
+  padding: 11px 16px;
+  border-radius: 999px;
+  background: #fff;
+  color: #24286b;
+  box-shadow: 0 8px 24px rgba(36, 40, 107, 0.15);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.visual-chip.one {
+  top: 12%;
+  left: 4%;
+}
+
+.visual-chip.two {
+  right: 4%;
+  bottom: 12%;
+}
+
+@keyframes floatArt {
+  0%, 100% {
+    transform: translateY(0) rotateY(-8deg) rotateX(3deg);
+  }
+
+  50% {
+    transform: translateY(-12px) rotateY(-8deg) rotateX(3deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-visual {
+    min-height: 320px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-visual img {
+    animation: none;
+  }
+}
   @media print {
   @page { size: A4; margin: 16mm; }
 
@@ -273,18 +333,11 @@
           </div>
           <p class="small-print">No account required. Your resume details stay in this browser.</p>
         </div>
-        <div class="hero-card" aria-hidden="true">
-          <span class="eyebrow">Career toolkit</span>
-          <h2>Make a confident first impression.</h2>
-          <p>One place to prepare your documents, practice your answers and find your next role.</p>
-          <div class="mini">
-            <strong>Your professional story</strong>
-            <span>Clear. Focused. Ready to share.</span>
-            <div class="mini-line"></div>
-            <div class="mini-line short"></div>
-            <div class="mini-line"></div>
-          </div>
-        </div>
+      <div class="hero-visual" aria-hidden="true">
+  <img src="assets/hero-art.svg" alt="">
+  <div class="visual-chip one">Resume &amp; Cover Letter</div>
+  <div class="visual-chip two">ATS friendly, private</div>
+</div>
       </div>
     </section>
 
