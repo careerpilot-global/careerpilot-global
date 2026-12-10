@@ -1667,5 +1667,86 @@ more.addEventListener('click',load);
 load();
 })();
 </script>
+  <style>.cp-job-visual{overflow:hidden;border-radius:24px}</style>
+  <style>
+#jobs .cp-job-visual{overflow:hidden;border-radius:24px}
+#jobs .cp-job-visual::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#ffffff45 49%,transparent 62%);background-size:220% 100%;animation:cp-light-sweep 10s ease-in-out infinite}
+@keyframes cp-light-sweep{50%{background-position:100% 0}}
+.cp-job-jumps{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 25px}
+.cp-job-jumps a{padding:9px 15px;border-radius:999px;background:#e6f1ff;border:1px solid #bed8f1;color:#174d83;text-decoration:none;font-weight:750}
+.cp-job-jumps a:hover{background:#d4e9ff}
+.cp-remote-feature{--rx:0px;--ry:0px;position:relative;isolation:isolate;overflow:hidden;padding:clamp(22px,4vw,42px);margin:28px 0 38px;border:1px solid #bdd9f0;border-radius:28px;background:linear-gradient(125deg,#e9f7ff,#f9fcff 48%,#e9f8f4);box-shadow:0 28px 65px #173b7520}
+.cp-remote-feature::before{content:"";position:absolute;z-index:-1;width:290px;height:290px;right:-55px;top:-75px;border:1px solid #4694cf99;border-radius:50%;box-shadow:0 0 0 38px #92c7e929,0 0 0 85px #92c7e91a;transform:translate(var(--rx),var(--ry));transition:transform .3s;animation:cp-ring-breathe 7s ease-in-out infinite}
+.cp-remote-feature::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(105deg,transparent 30%,#ffffff78 50%,transparent 67%);background-size:220% 100%;animation:cp-light-sweep 9s ease-in-out infinite;pointer-events:none}
+@keyframes cp-ring-breathe{50%{box-shadow:0 0 0 55px #92c7e922,0 0 0 100px #92c7e911}}
+.cp-remote-head{max-width:740px;margin-bottom:23px}
+.cp-remote-head .eyebrow{background:#d5f0ef;color:#09686d}
+.cp-remote-head h3{font-size:clamp(1.8rem,3vw,2.8rem);letter-spacing:-.05em;margin:12px 0}
+.cp-remote-head p{color:#49647a;font-size:1.02rem;line-height:1.7;margin:0}
+.cp-remote-feature .himalayas-widget{position:relative;z-index:1;min-height:200px;width:100%;max-width:none;overflow:visible}
+.cp-remote-feature .himalayas-widget a{overflow-wrap:anywhere}
+.cp-remote-feature .cp-remote-credit{margin:18px 0 0;color:#617287;font-size:.86rem}
+.cp-remote-feature .cp-remote-credit a{font-weight:750}
+#cp-arbeitnow{scroll-margin-top:100px}
+@media(max-width:620px){
+  .cp-remote-feature{padding:18px;border-radius:20px}
+  .cp-remote-feature::before{right:-150px;opacity:.55}
+}
+@media(prefers-reduced-motion:reduce){
+  .cp-remote-feature::before,.cp-remote-feature::after,#jobs .cp-job-visual::after{animation:none;transition:none}
+}
+</style>
+<script>
+(()=>{'use strict';
+const jobs=document.querySelector('#jobs .container');
+const search=document.querySelector('#cp-arbeitnow');
+const visual=document.querySelector('#jobs .cp-job-visual');
+if(!jobs||!search||!visual||document.querySelector('#remote-jobs'))return;
+
+const heading=[...jobs.children].find(
+  el=>el.tagName==='H3'&&el.textContent.trim().toLowerCase()==='live remote jobs'
+);
+const widget=jobs.querySelector('.himalayas-widget');
+if(!heading||!widget)return;
+
+const credit=widget.nextElementSibling;
+const feature=document.createElement('div');
+feature.id='remote-jobs';
+feature.className='cp-remote-feature';
+
+const intro=document.createElement('div');
+intro.className='cp-remote-head';
+intro.innerHTML='<span class="eyebrow">Featured remote search</span><h3>Live remote jobs, front and centre</h3><p>Search roles from the Himalayas widget below. Open each original listing to check location, eligibility and application details.</p>';
+feature.append(intro);
+
+heading.remove();
+const script=widget.previousElementSibling;
+if(script&&script.tagName==='SCRIPT')feature.append(script);
+feature.append(widget);
+if(credit&&credit.tagName==='P'){
+  credit.classList.add('cp-remote-credit');
+  feature.append(credit);
+}
+visual.before(feature);
+
+const jumps=document.createElement('nav');
+jumps.className='cp-job-jumps';
+jumps.setAttribute('aria-label','Job search sections');
+jumps.innerHTML='<a href="#remote-jobs">Live remote jobs ↗</a><a href="#cp-arbeitnow">Europe jobs ↗</a>';
+jobs.querySelector('.section-head').after(jumps);
+
+if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
+  feature.addEventListener('pointermove',event=>{
+    const rect=feature.getBoundingClientRect();
+    feature.style.setProperty('--rx',Math.round(((event.clientX-rect.left)/rect.width-.5)*28)+'px');
+    feature.style.setProperty('--ry',Math.round(((event.clientY-rect.top)/rect.height-.5)*28)+'px');
+  });
+  feature.addEventListener('pointerleave',()=>{
+    feature.style.setProperty('--rx','0px');
+    feature.style.setProperty('--ry','0px');
+  });
+}
+})();
+</script>
 </html>
 
