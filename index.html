@@ -1302,4 +1302,203 @@ ${name}`
     }
   });
 </script>
+  <style>
+.hero-grid{grid-template-columns:1fr 1fr!important;gap:40px;min-height:520px}
+.hero h1{text-shadow:none!important;letter-spacing:-.055em}
+.hero h1 em{color:#2563eb;font-style:normal}
+.cp-scene{position:relative;min-height:390px;perspective:900px}
+.cp-board{position:absolute;inset:10% 8%;padding:32px;border-radius:28px;color:white;background:linear-gradient(145deg,#173b75,#0e243f);box-shadow:0 30px 65px #173b7555;transform:rotateY(-8deg) rotateX(5deg) translate(var(--x,0px),var(--y,0px));transition:transform .3s}
+.cp-board b{display:block;font-size:2rem;line-height:1.2;margin:24px 0}
+.cp-board p{color:#d3e3f4}
+.cp-step{padding:10px 14px;margin:9px 0;border-radius:12px;background:#ffffff22}
+.cp-chip{position:absolute;right:0;top:3%;padding:18px;border-radius:17px;background:white;color:#173b75;box-shadow:0 20px 40px #173b7540;animation:cp-float 6s ease-in-out infinite}
+.cp-chip.bottom{right:auto;left:0;top:auto;bottom:2%;animation-delay:-3s}
+@keyframes cp-float{50%{margin-top:-10px}}
+.cp-tracker{padding:70px 0;background:#f6f9fb}
+.cp-tracker h2{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.05em}
+.cp-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.cp-form,.cp-item{background:white;border:1px solid #dce5eb;border-radius:17px;padding:22px;box-shadow:0 16px 45px #10243a12}
+.cp-form label{display:block;font-weight:700;margin:0 0 12px}
+.cp-form input,.cp-form select{display:block;width:100%;padding:10px;margin-top:5px;border:1px solid #cbd8e0;border-radius:9px}
+.cp-item{margin-bottom:12px}
+.cp-item strong{display:block;color:#10243a;font-size:1.1rem}
+.cp-item p{margin:4px 0 12px}
+.cp-item select{padding:8px}
+.cp-item button{margin-left:12px}
+.cp-tracker .cp-note{color:#617287}
+.cp-tracker .cp-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+#tools .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+#tools .card{background:linear-gradient(145deg,#fff,#f3f9ff)}
+@media(max-width:900px){.hero-grid,.cp-layout{grid-template-columns:1fr!important}#tools .cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){#tools .cards{grid-template-columns:1fr}.cp-scene{min-height:340px}.cp-board{padding:20px}}
+@media(prefers-reduced-motion:reduce){.cp-chip{animation:none}.cp-board{transition:none}}
+</style>
+<script>
+(()=>{'use strict';
+const hero=document.querySelector('.hero-grid');
+const title=hero.querySelector('h1');
+title.innerHTML='Make your next move <em>with confidence.</em>';
+hero.querySelector('.eyebrow').textContent='Your career, your next move';
+hero.querySelector('p').textContent='Build a clear resume, write a letter that fits the role, and prepare for interviews. Start with one step today.';
+const oldImage=hero.querySelector('img');
+const scene=document.createElement('div');
+scene.className='cp-scene';
+scene.setAttribute('aria-hidden','true');
+scene.innerHTML='<div class="cp-board"><small>CAREERPILOT / YOUR WORKSPACE</small><b>A clearer path to your next role.</b><p>Three practical steps. One place to begin.</p><div class="cp-step">✓ Shape your resume</div><div class="cp-step">✓ Tell your story</div><div class="cp-step">→ Explore opportunities</div></div><div class="cp-chip">Resume ready ✓</div><div class="cp-chip bottom">Next step →</div>';
+oldImage.replaceWith(scene);
+if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
+  scene.addEventListener('pointermove',e=>{
+    let r=scene.getBoundingClientRect();
+    scene.style.setProperty('--x',Math.round(((e.clientX-r.left)/r.width-.5)*24)+'px');
+    scene.style.setProperty('--y',Math.round(((e.clientY-r.top)/r.height-.5)*24)+'px');
+  });
+  scene.addEventListener('pointerleave',()=>{
+    scene.style.setProperty('--x','0px');
+    scene.style.setProperty('--y','0px');
+  });
+}
+const copy={
+  '#tools':['Everything you need to move forward','Build your application one step at a time with free, practical tools.'],
+  '#resume':['Show the work behind your experience','Add the details that matter for the role. Your preview updates as you write.'],
+  '#cover-letter':['Write a letter that sounds like you','Start with a template, then edit the draft for the job and your experience.'],
+  '#interview':['Prepare your answers with purpose','Practice with real examples from your work, studies or projects.'],
+  '#jobs':['Explore where your skills could take you','Search remote roles and discover established job boards.'],
+  '#advice':['Make each application stronger','Short guides to help you write clearly and prepare with confidence.']
+};
+for(const [id,[heading,description]] of Object.entries(copy)){
+  const section=document.querySelector(id);
+  section.querySelector('.section-head h2').textContent=heading;
+  section.querySelector('.section-head p').textContent=description;
+}
+const tools=document.querySelector('#tools .cards');
+const card=document.createElement('article');
+card.className='card';
+card.innerHTML='<span class="card-icon">04</span><h3>Application Tracker</h3><p>Save opportunities, record your next step and follow your progress.</p><a href="#tracker">Track applications →</a>';
+tools.append(card);
+const tracker=document.createElement('section');
+tracker.id='tracker';
+tracker.className='cp-tracker';
+tracker.innerHTML='<div class="container"><div class="section-head"><span class="eyebrow">Application tracker</span><h2>Keep every opportunity in view</h2><p>Save roles and next steps in this browser. Export a backup before clearing browser data.</p></div><div class="cp-layout"><form id="cp-form" class="cp-form"><h3>Add an opportunity</h3><label>Job title<input name="role" maxlength="100" required placeholder="Product Designer"></label><label>Company<input name="company" maxlength="100" required placeholder="Example Studio"></label><label>Job link<input name="link" type="url" maxlength="500" placeholder="https://example.com/job"></label><label>Status<select name="status"><option>Saved</option><option>Applied</option><option>Interview</option><option>Offer</option><option>Closed</option></select></label><label>Next step<input name="note" maxlength="200" placeholder="Follow up next week"></label><button class="btn btn-primary">Save opportunity</button><p id="cp-message" role="status" aria-live="polite"></p></form><div><div class="cp-actions"><h3>Your applications <span id="cp-count">0</span></h3><button type="button" class="btn btn-outline" id="cp-export">Export CSV</button></div><div id="cp-list"></div></div></div></div>';
+document.getElementById('advice').before(tracker);
+const nav=document.querySelector('nav');
+const navLink=document.createElement('a');
+navLink.href='#tracker';
+navLink.textContent='My Applications';
+nav.append(navLink);
+const key='careerpilot-applications-v1';
+const list=tracker.querySelector('#cp-list');
+const msg=tracker.querySelector('#cp-message');
+let items=[];
+try{
+  const saved=JSON.parse(localStorage.getItem(key)||'[]');
+  if(Array.isArray(saved))items=saved;
+}catch{}
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(items));return true}
+  catch{msg.textContent='Storage unavailable. Export your list.';return false}
+}
+function text(tag,value){
+  let el=document.createElement(tag);
+  el.textContent=value||'';
+  return el;
+}
+function render(){
+  list.replaceChildren();
+  tracker.querySelector('#cp-count').textContent=items.length;
+  if(!items.length){
+    list.append(text('p','No applications yet. Add your first opportunity.'));
+    return;
+  }
+  for(const item of items){
+    let box=text('article');
+    box.className='cp-item';
+    box.append(text('strong',item.role),text('p',item.company));
+    if(item.link){
+      try{
+        let url=new URL(item.link);
+        if(['https:','http:'].includes(url.protocol)){
+          let a=text('a','View job ↗');
+          a.href=url.href;
+          a.target='_blank';
+          a.rel='noopener noreferrer';
+          box.append(a);
+        }
+      }catch{}
+    }
+    if(item.note){
+      let note=text('p',item.note);
+      note.className='cp-note';
+      box.append(note);
+    }
+    let select=document.createElement('select');
+    select.setAttribute('aria-label','Status for '+item.role);
+    for(const status of ['Saved','Applied','Interview','Offer','Closed']){
+      let option=text('option',status);
+      select.append(option);
+    }
+    select.value=item.status;
+    select.onchange=()=>{item.status=select.value;save()};
+    let remove=text('button','Remove');
+    remove.type='button';
+    remove.onclick=()=>{
+      if(confirm('Remove this application?')){
+        items=items.filter(row=>row.id!==item.id);
+        save();
+        render();
+      }
+    };
+    box.append(select,remove);
+    list.append(box);
+  }
+}
+tracker.querySelector('#cp-form').onsubmit=e=>{
+  e.preventDefault();
+  let data=new FormData(e.target);
+  let link=String(data.get('link')||'').trim();
+  if(link){
+    try{
+      if(!['https:','http:'].includes(new URL(link).protocol))throw Error();
+    }catch{
+      msg.textContent='Enter a complete http or https link.';
+      return;
+    }
+  }
+  let item={
+    id:Date.now()+'-'+Math.random(),
+    role:String(data.get('role')).trim(),
+    company:String(data.get('company')).trim(),
+    link,
+    status:String(data.get('status')),
+    note:String(data.get('note')).trim()
+  };
+  items.unshift(item);
+  if(save()){
+    e.target.reset();
+    render();
+    msg.textContent='Opportunity saved.';
+  }else items.shift();
+};
+tracker.querySelector('#cp-export').onclick=()=>{
+  if(!items.length){
+    msg.textContent='Add an application first.';
+    return;
+  }
+  let columns=['role','company','link','status','note'];
+  let cell=v=>{
+    let s=String(v||'');
+    if(/^\s*[=+@-]/.test(s))s="'"+s;
+    return '"'+s.replace(/"/g,'""')+'"';
+  };
+  let csv=[columns.join(','),...items.map(row=>columns.map(k=>cell(row[k])).join(','))].join('\r\n');
+  let url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv'}));
+  let a=document.createElement('a');
+  a.href=url;
+  a.download='careerpilot-applications.csv';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+};
+render();
+})();
+</script>
 </html>
+
